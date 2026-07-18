@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>第 4 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems） | Boosting：从原理到实践</title>
+<meta name="author" content="系统学习讲义">
+<meta name="description" content="4.1 XGBoost XGBoost 在第 \(t\) 轮最小化带树复杂度正则的目标(Chen and Guestrin 2016)： \[\mathcal L^{(t)}=\sum_i l\bigl(y_i,\hat y_i^{(t-1)}+f_t(x_i)\bigr)+\Omega(f_t),\qquad \Omega(f)=\gamma...">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="第 4 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems） | Boosting：从原理到实践">
+<meta property="og:type" content="book">
+<meta property="og:description" content="4.1 XGBoost XGBoost 在第 \(t\) 轮最小化带树复杂度正则的目标(Chen and Guestrin 2016)： \[\mathcal L^{(t)}=\sum_i l\bigl(y_i,\hat y_i^{(t-1)}+f_t(x_i)\bigr)+\Omega(f_t),\qquad \Omega(f)=\gamma...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="第 4 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems） | Boosting：从原理到实践">
+<meta name="twitter:description" content="4.1 XGBoost XGBoost 在第 \(t\) 轮最小化带树复杂度正则的目标(Chen and Guestrin 2016)： \[\mathcal L^{(t)}=\sum_i l\bigl(y_i,\hat y_i^{(t-1)}+f_t(x_i)\bigr)+\Omega(f_t),\qquad \Omega(f)=\gamma...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><link href="libs/Noto_Sans_SC-0.4.10/font.css" rel="stylesheet">
+<link href="libs/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="libs/Noto_Serif_SC-0.4.10/font.css" rel="stylesheet">
+<script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="从 AdaBoost、GBDT 到现代梯度提升树">Boosting：从原理到实践</a>:
+        <small class="text-muted">从 AdaBoost、GBDT 到现代梯度提升树</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">前言</a></li>
+<li><a class="" href="%E4%B8%80%E9%A1%B5%E6%80%BB%E8%A7%88at-a-glance.html"><span class="header-section-number">1</span> 一页总览（At a Glance）</a></li>
+<li><a class="" href="%E7%BB%9F%E4%B8%80%E6%95%B0%E5%AD%A6%E8%A7%86%E8%A7%92unified-mathematical-view.html"><span class="header-section-number">2</span> 统一数学视角（Unified Mathematical View）</a></li>
+<li><a class="" href="%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms.html"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></li>
+<li><a class="active" href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></li>
+<li><a class="" href="%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions.html"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></li>
+<li><a class="" href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></li>
+<li><a class="" href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html"><span class="header-section-number">7</span> 可靠的算法实践（Reliable Algorithm Practice）</a></li>
+<li><a class="" href="%E8%A7%A3%E9%87%8A%E6%A0%A1%E5%87%86%E4%B8%8E%E9%83%A8%E7%BD%B2interpretation-calibration-and-deployment.html"><span class="header-section-number">8</span> 解释、校准与部署（Interpretation, Calibration, and Deployment）</a></li>
+<li><a class="" href="%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BAcommon-pitfalls.html"><span class="header-section-number">9</span> 常见误区（Common Pitfalls）</a></li>
+<li><a class="" href="%E5%BB%BA%E8%AE%AE%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BFsuggested-learning-path.html"><span class="header-section-number">10</span> 建议学习路线（Suggested Learning Path）</a></li>
+<li><a class="" href="%E7%BB%93%E8%AE%BAconclusion.html"><span class="header-section-number">11</span> 结论（Conclusion）</a></li>
+<li><a class="" href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html">参考文献</a></li>
+<li><a class="" href="%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary.html">中英术语表（Chinese–English Glossary）</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="现代梯度提升树系统modern-gradient-boosted-tree-systems" class="section level1" number="4">
+<h1>
+<span class="header-section-number">第 4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）<a class="anchor" aria-label="anchor" href="#%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems"><i class="fas fa-link"></i></a>
+</h1>
+<div id="xgboost" class="section level2" number="4.1">
+<h2>
+<span class="header-section-number">4.1</span> XGBoost<a class="anchor" aria-label="anchor" href="#xgboost"><i class="fas fa-link"></i></a>
+</h2>
+<p>XGBoost 在第 <span class="math inline">\(t\)</span> 轮最小化带树复杂度正则的目标<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-chen2016" role="doc-biblioref">Chen and Guestrin 2016</a>)</span>： <span class="math display">\[\mathcal L^{(t)}=\sum_i l\bigl(y_i,\hat y_i^{(t-1)}+f_t(x_i)\bigr)+\Omega(f_t),\qquad
+\Omega(f)=\gamma T+\frac12\lambda\lVert\mathbf{w}\rVert_2^2+\alpha\lVert\mathbf{w}\rVert_1.\]</span> 对损失做二阶 Taylor 近似，令 <span class="math inline">\(g_i=\partial_{\hat y}l\)</span>、<span class="math inline">\(h_i=\partial^2_{\hat y}l\)</span>。对叶子 <span class="math inline">\(j\)</span> 的样本集合 <span class="math inline">\(I_j\)</span>，有 <span class="math display">\[\begin{aligned}
+l(y_i,\hat y_i^{(t-1)}+f_t(x_i))
+&amp;\approx l(y_i,\hat y_i^{(t-1)})+g_if_t(x_i)+\frac12h_if_t^2(x_i).\end{aligned}\]</span> 去掉与新树 <span class="math inline">\(f_t\)</span> 无关的常数，并令样本 <span class="math inline">\(i\)</span> 落入叶 <span class="math inline">\(q(x_i)\)</span>、叶权重为 <span class="math inline">\(w_{q(x_i)}\)</span>，可把目标按叶子重新分组： <span class="math display">\[\begin{aligned}
+\widetilde{\mathcal L}^{(t)}
+&amp;=\sum_i\left[g_iw_{q(x_i)}+\frac12h_iw_{q(x_i)}^2\right]
++\gamma T+\frac12\lambda\sum_{j=1}^Tw_j^2\\
+&amp;=\sum_{j=1}^T\left[G_jw_j+\frac12(H_j+\lambda)w_j^2\right]+\gamma T,\end{aligned}\]</span> 其中 <span class="math inline">\(G_j=\sum_{i\in I_j}g_i\)</span>、<span class="math inline">\(H_j=\sum_{i\in I_j}h_i\)</span>。对每个 <span class="math inline">\(w_j\)</span> 求导并令零： <span class="math display">\[G_j+(H_j+\lambda)w_j=0
+\quad\Longrightarrow\quad
+\boxed{w_j^*=-\frac{G_j}{H_j+\lambda}}.\]</span> 代回目标，固定树结构的最优分数为 <span class="math display">\[\widetilde{\mathcal L}^{(t)}(q)
+=-\frac12\sum_{j=1}^T\frac{G_j^2}{H_j+\lambda}+\gamma T.\]</span> 忽略 <span class="math inline">\(L_1\)</span> 时，一个候选分裂的增益为 <span class="math display">\[\mathrm{Gain}=\frac12\left[
+\frac{G_L^2}{H_L+\lambda}+\frac{G_R^2}{H_R+\lambda}-\frac{(G_L+G_R)^2}{H_L+H_R+\lambda}
+\right]-\gamma.\]</span></p>
+<p><strong>实践特征：</strong>二阶统计、显式正则、缺失值默认方向、稀疏感知、直方图近似、CPU/GPU 与分布式训练。XGBoost 官方稳定文档目前提供 <code>hist</code> 树方法、类别特征、单调约束、交互约束和 DART booster 等能力<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-xgbdocs" role="doc-biblioref">XGBoost Developers 2026</a>)</span>。</p>
+</div>
+<div id="lightgbm" class="section level2" number="4.2">
+<h2>
+<span class="header-section-number">4.2</span> LightGBM<a class="anchor" aria-label="anchor" href="#lightgbm"><i class="fas fa-link"></i></a>
+</h2>
+<p>LightGBM 的主轴是高效率直方图树学习。其论文提出 GOSS（基于梯度的单边采样）与 EFB（互斥特征捆绑），以降低大样本、高维稀疏数据的计算量<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-ke2017" role="doc-biblioref">Ke et al. 2017</a>)</span>。工程实现常见特点：</p>
+<ul>
+<li><p><strong>Leaf-wise / best-first 生长：</strong>每次分裂带来最大损失下降的叶子；同叶数下拟合能力强，但小数据更易过拟合，应限制 <code>num_leaves</code>、<code>max_depth</code> 与 <code>min_data_in_leaf</code>。</p></li>
+<li><p><strong>直方图：</strong>连续值离散到有限 bins，减少内存与分裂搜索成本。</p></li>
+<li><p><strong>原生类别分裂：</strong>按梯度/Hessian 统计排序类别后寻找划分，避免高基数 one-hot 的深树问题<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-lgbdocs" role="doc-biblioref">Microsoft 2026</a>)</span>。</p></li>
+<li><p><strong>并行能力：</strong>支持数据、特征与投票并行，并有 GPU 路径。</p></li>
+</ul>
+</div>
+<div id="catboost" class="section level2" number="4.3">
+<h2>
+<span class="header-section-number">4.3</span> CatBoost<a class="anchor" aria-label="anchor" href="#catboost"><i class="fas fa-link"></i></a>
+</h2>
+<p>CatBoost 面向类别特征与预测偏移问题。直接用全量训练标签做 target encoding 会把目标信息泄漏进特征；CatBoost 对随机排列中的第 <span class="math inline">\(i\)</span> 个样本，只用它之前的样本构造平滑目标统计，例如 <span class="math display">\[\mathrm{CTR}_i(c)=\frac{\sum_{j:\sigma(j)&lt;\sigma(i)}\mathbb I(x_j=c)y_j+aP}
+{\sum_{j:\sigma(j)&lt;\sigma(i)}\mathbb I(x_j=c)+a}.\]</span> 它结合有序目标统计与 ordered boosting 来减弱这种偏差<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-prokhorenkova2018" role="doc-biblioref">Prokhorenkova et al. 2018</a>)</span>。默认树结构多为对称（oblivious）树：同一层使用相同分裂，推理快且模型结构规整。</p>
+<p><strong>适合：</strong>类别列多、高基数、希望减少手工编码的任务。官方明确建议不要在预处理阶段盲目 one-hot，而是将类别列交给 CatBoost 处理<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-catdocs" role="doc-biblioref">CatBoost Developers 2026</a>)</span>。时间序列仍必须按时间切分，并正确传递时序含义；算法不会替你消除未来信息。</p>
+</div>
+<div id="sklearn-histgradientboosting" class="section level2" number="4.4">
+<h2>
+<span class="header-section-number">4.4</span> sklearn HistGradientBoosting<a class="anchor" aria-label="anchor" href="#sklearn-histgradientboosting"><i class="fas fa-link"></i></a>
+</h2>
+<p><code>HistGradientBoostingClassifier/Regressor</code> 是依赖轻、API 一致的直方图基线。当前稳定接口支持缺失值、类别特征、单调约束、交互约束与早停；官方说明在样本量约一万以上时通常比精确分裂的旧 <code>GradientBoosting*</code> 更快<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-sklearndocs" role="doc-biblioref">scikit-learn Developers 2026</a>)</span>。它适合教学、原型和不希望引入额外库的生产管线。</p>
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms.html"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></div>
+<div class="next"><a href="%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions.html"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></li>
+<li><a class="nav-link" href="#xgboost"><span class="header-section-number">4.1</span> XGBoost</a></li>
+<li><a class="nav-link" href="#lightgbm"><span class="header-section-number">4.2</span> LightGBM</a></li>
+<li><a class="nav-link" href="#catboost"><span class="header-section-number">4.3</span> CatBoost</a></li>
+<li><a class="nav-link" href="#sklearn-histgradientboosting"><span class="header-section-number">4.4</span> sklearn HistGradientBoosting</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Boosting：从原理到实践</strong>: 从 AdaBoost、GBDT 到现代梯度提升树" was written by 系统学习讲义. It was last built on 2026-07-17.</p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>

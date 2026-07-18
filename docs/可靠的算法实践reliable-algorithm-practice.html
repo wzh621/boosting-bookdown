@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>第 7 可靠的算法实践（Reliable Algorithm Practice） | Boosting：从原理到实践</title>
+<meta name="author" content="系统学习讲义">
+<meta name="description" content="7.1 先把验证设计（Validation Design）正确 随机独立同分布：分层 K 折；类别不平衡时保持类比例。 时间数据：滚动或 expanding-window 验证；任何特征只允许使用预测时刻可见的信息。 同一主体多行：按用户、设备、病人、门店等 group 切分，避免同一实体跨训练/验证。 排序：整组 query 切分，不能把同一 query 的文档拆散。...">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="第 7 可靠的算法实践（Reliable Algorithm Practice） | Boosting：从原理到实践">
+<meta property="og:type" content="book">
+<meta property="og:description" content="7.1 先把验证设计（Validation Design）正确 随机独立同分布：分层 K 折；类别不平衡时保持类比例。 时间数据：滚动或 expanding-window 验证；任何特征只允许使用预测时刻可见的信息。 同一主体多行：按用户、设备、病人、门店等 group 切分，避免同一实体跨训练/验证。 排序：整组 query 切分，不能把同一 query 的文档拆散。...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="第 7 可靠的算法实践（Reliable Algorithm Practice） | Boosting：从原理到实践">
+<meta name="twitter:description" content="7.1 先把验证设计（Validation Design）正确 随机独立同分布：分层 K 折；类别不平衡时保持类比例。 时间数据：滚动或 expanding-window 验证；任何特征只允许使用预测时刻可见的信息。 同一主体多行：按用户、设备、病人、门店等 group 切分，避免同一实体跨训练/验证。 排序：整组 query 切分，不能把同一 query 的文档拆散。...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><link href="libs/Noto_Sans_SC-0.4.10/font.css" rel="stylesheet">
+<link href="libs/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="libs/Noto_Serif_SC-0.4.10/font.css" rel="stylesheet">
+<script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="从 AdaBoost、GBDT 到现代梯度提升树">Boosting：从原理到实践</a>:
+        <small class="text-muted">从 AdaBoost、GBDT 到现代梯度提升树</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">前言</a></li>
+<li><a class="" href="%E4%B8%80%E9%A1%B5%E6%80%BB%E8%A7%88at-a-glance.html"><span class="header-section-number">1</span> 一页总览（At a Glance）</a></li>
+<li><a class="" href="%E7%BB%9F%E4%B8%80%E6%95%B0%E5%AD%A6%E8%A7%86%E8%A7%92unified-mathematical-view.html"><span class="header-section-number">2</span> 统一数学视角（Unified Mathematical View）</a></li>
+<li><a class="" href="%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms.html"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></li>
+<li><a class="" href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></li>
+<li><a class="" href="%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions.html"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></li>
+<li><a class="" href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></li>
+<li><a class="active" href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html"><span class="header-section-number">7</span> 可靠的算法实践（Reliable Algorithm Practice）</a></li>
+<li><a class="" href="%E8%A7%A3%E9%87%8A%E6%A0%A1%E5%87%86%E4%B8%8E%E9%83%A8%E7%BD%B2interpretation-calibration-and-deployment.html"><span class="header-section-number">8</span> 解释、校准与部署（Interpretation, Calibration, and Deployment）</a></li>
+<li><a class="" href="%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BAcommon-pitfalls.html"><span class="header-section-number">9</span> 常见误区（Common Pitfalls）</a></li>
+<li><a class="" href="%E5%BB%BA%E8%AE%AE%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BFsuggested-learning-path.html"><span class="header-section-number">10</span> 建议学习路线（Suggested Learning Path）</a></li>
+<li><a class="" href="%E7%BB%93%E8%AE%BAconclusion.html"><span class="header-section-number">11</span> 结论（Conclusion）</a></li>
+<li><a class="" href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html">参考文献</a></li>
+<li><a class="" href="%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary.html">中英术语表（Chinese–English Glossary）</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="可靠的算法实践reliable-algorithm-practice" class="section level1" number="7">
+<h1>
+<span class="header-section-number">第 7</span> 可靠的算法实践（Reliable Algorithm Practice）<a class="anchor" aria-label="anchor" href="#%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice"><i class="fas fa-link"></i></a>
+</h1>
+<div id="先把验证设计validation-design正确" class="section level2" number="7.1">
+<h2>
+<span class="header-section-number">7.1</span> 先把验证设计（Validation Design）正确<a class="anchor" aria-label="anchor" href="#%E5%85%88%E6%8A%8A%E9%AA%8C%E8%AF%81%E8%AE%BE%E8%AE%A1validation-design%E6%AD%A3%E7%A1%AE"><i class="fas fa-link"></i></a>
+</h2>
+<ol style="list-style-type: decimal">
+<li><p><strong>随机独立同分布：</strong>分层 K 折；类别不平衡时保持类比例。</p></li>
+<li><p><strong>时间数据：</strong>滚动或 expanding-window 验证；任何特征只允许使用预测时刻可见的信息。</p></li>
+<li><p><strong>同一主体多行：</strong>按用户、设备、病人、门店等 group 切分，避免同一实体跨训练/验证。</p></li>
+<li><p><strong>排序：</strong>整组 query 切分，不能把同一 query 的文档拆散。</p></li>
+<li><p><strong>预处理：</strong>编码、填补、标准化、目标统计均在每个训练折内拟合。树通常不需要数值标准化。</p></li>
+</ol>
+<p>测试集只用于最终一次无偏评估；早停使用独立验证集或每折内部验证。若反复看测试集选模型，它就已经变成验证集。</p>
+</div>
+<div id="评价指标evaluation-metrics应匹配决策" class="section level2" number="7.2">
+<h2>
+<span class="header-section-number">7.2</span> 评价指标（Evaluation Metrics）应匹配决策<a class="anchor" aria-label="anchor" href="#%E8%AF%84%E4%BB%B7%E6%8C%87%E6%A0%87evaluation-metrics%E5%BA%94%E5%8C%B9%E9%85%8D%E5%86%B3%E7%AD%96"><i class="fas fa-link"></i></a>
+</h2>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th align="left">任务</th>
+<th align="left">常用指标</th>
+<th align="left">注意事项</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">回归</td>
+<td align="left">MAE、RMSE、RMSLE、Poisson/Tweedie deviance</td>
+<td align="left">RMSE 更惩罚大误差；金额/计数需考虑分布和变换。</td>
+</tr>
+<tr class="even">
+<td align="left">不平衡分类</td>
+<td align="left">PR-AUC、ROC-AUC、LogLoss、F1、<a href="mailto:Recall@Precision" class="email">Recall@Precision</a>
+</td>
+<td align="left">AUC 不等于阈值后的业务价值；必须单独选阈值。</td>
+</tr>
+<tr class="odd">
+<td align="left">概率预测</td>
+<td align="left">LogLoss、Brier、ECE、校准曲线</td>
+<td align="left">排序好不代表概率准；必要时做折外校准。</td>
+</tr>
+<tr class="even">
+<td align="left">排序</td>
+<td align="left">
+<a href="mailto:NDCG@k" class="email">NDCG@k</a>、MAP、MRR</td>
+<td align="left">按 query 聚合，报告线上关注的截断位置。</td>
+</tr>
+<tr class="odd">
+<td align="left">预测区间</td>
+<td align="left">coverage、平均区间宽度、CRPS/NLL</td>
+<td align="left">同时检查总体及关键分群覆盖率。</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div id="推荐的超参数调优hyperparameter-tuning顺序" class="section level2" number="7.3">
+<h2>
+<span class="header-section-number">7.3</span> 推荐的超参数调优（Hyperparameter Tuning）顺序<a class="anchor" aria-label="anchor" href="#%E6%8E%A8%E8%8D%90%E7%9A%84%E8%B6%85%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98hyperparameter-tuning%E9%A1%BA%E5%BA%8F"><i class="fas fa-link"></i></a>
+</h2>
+<ol style="list-style-type: decimal">
+<li><p>固定数据划分、主指标、随机种子和计算预算；建立简单基线。</p></li>
+<li><p>先定目标函数与评价指标，再定树复杂度：<code>max_depth</code>/<code>num_leaves</code>、<code>min_child_*</code>。</p></li>
+<li><p>在较小学习率下用大上限树数 + 早停共同确定有效迭代数。</p></li>
+<li><p>再调行采样、列采样和 <span class="math inline">\(L_1/L_2\)</span> 正则；检查训练–验证差距。</p></li>
+<li><p>最后处理类别、类别权重、阈值、概率校准与业务约束。</p></li>
+<li><p>用重复交叉验证或多个种子确认收益大于随机波动，再在全训练集重训。</p></li>
+</ol>
+<div class="inline-table"><table class="table table-sm">
+<caption>跨库参数概念对照（名称近似，不保证语义完全等价）</caption>
+<thead><tr class="header">
+<th align="left">概念</th>
+<th align="left">XGBoost</th>
+<th align="left">LightGBM</th>
+<th align="left">CatBoost</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">迭代数</td>
+<td align="left"><code>n_estimators</code></td>
+<td align="left"><code>n_estimators</code></td>
+<td align="left"><code>iterations</code></td>
+</tr>
+<tr class="even">
+<td align="left">学习率</td>
+<td align="left"><code>learning_rate/eta</code></td>
+<td align="left"><code>learning_rate</code></td>
+<td align="left"><code>learning_rate</code></td>
+</tr>
+<tr class="odd">
+<td align="left">树复杂度</td>
+<td align="left"><code>max_depth/max_leaves</code></td>
+<td align="left"><code>num_leaves,max_depth</code></td>
+<td align="left"><code>depth</code></td>
+</tr>
+<tr class="even">
+<td align="left">叶子约束</td>
+<td align="left"><code>min_child_weight</code></td>
+<td align="left"><code>min_child_samples</code></td>
+<td align="left"><code>min_data_in_leaf</code></td>
+</tr>
+<tr class="odd">
+<td align="left">行采样</td>
+<td align="left"><code>subsample</code></td>
+<td align="left"><code>subsample/bagging_fraction</code></td>
+<td align="left"><code>subsample</code></td>
+</tr>
+<tr class="even">
+<td align="left">列采样</td>
+<td align="left"><code>colsample_bytree</code></td>
+<td align="left"><code>colsample_bytree/feature_fraction</code></td>
+<td align="left"><code>rsm</code></td>
+</tr>
+<tr class="odd">
+<td align="left">
+<span class="math inline">\(L_2\)</span> 正则</td>
+<td align="left"><code>reg_lambda</code></td>
+<td align="left"><code>reg_lambda</code></td>
+<td align="left"><code>l2_leaf_reg</code></td>
+</tr>
+<tr class="even">
+<td align="left">分裂门槛</td>
+<td align="left"><code>gamma</code></td>
+<td align="left"><code>min_split_gain</code></td>
+<td align="left">
+<code>random_strength</code>（机制不同）</td>
+</tr>
+<tr class="odd">
+<td align="left">不平衡权重</td>
+<td align="left"><code>scale_pos_weight</code></td>
+<td align="left"><code>scale_pos_weight</code></td>
+<td align="left"><code>scale_pos_weight/class_weights</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div id="一个可复用的训练模板" class="section level2" number="7.4">
+<h2>
+<span class="header-section-number">7.4</span> 一个可复用的训练模板<a class="anchor" aria-label="anchor" href="#%E4%B8%80%E4%B8%AA%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E6%9D%BF"><i class="fas fa-link"></i></a>
+</h2>
+<p>下面以 XGBoost 二分类为例。关键不是默认参数，而是显式验证集、早停、概率指标与可复现性。</p>
+<div class="sourceCode" id="cb1" language="Python"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> xgboost <span class="im">import</span> XGBClassifier</span>
+<span id="cb1-2"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> average_precision_score, log_loss</span>
+<span id="cb1-3"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> XGBClassifier(</span>
+<span id="cb1-5"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-5" aria-hidden="true" tabindex="-1"></a>    objective<span class="op">=</span><span class="st">"binary:logistic"</span>,</span>
+<span id="cb1-6"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-6" aria-hidden="true" tabindex="-1"></a>    eval_metric<span class="op">=</span><span class="st">"logloss"</span>,</span>
+<span id="cb1-7"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-7" aria-hidden="true" tabindex="-1"></a>    tree_method<span class="op">=</span><span class="st">"hist"</span>,</span>
+<span id="cb1-8"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-8" aria-hidden="true" tabindex="-1"></a>    n_estimators<span class="op">=</span><span class="dv">5000</span>,       <span class="co"># large cap; let early stopping decide</span></span>
+<span id="cb1-9"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-9" aria-hidden="true" tabindex="-1"></a>    learning_rate<span class="op">=</span><span class="fl">0.03</span>,</span>
+<span id="cb1-10"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-10" aria-hidden="true" tabindex="-1"></a>    max_depth<span class="op">=</span><span class="dv">6</span>,</span>
+<span id="cb1-11"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-11" aria-hidden="true" tabindex="-1"></a>    min_child_weight<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb1-12"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-12" aria-hidden="true" tabindex="-1"></a>    subsample<span class="op">=</span><span class="fl">0.8</span>,</span>
+<span id="cb1-13"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-13" aria-hidden="true" tabindex="-1"></a>    colsample_bytree<span class="op">=</span><span class="fl">0.8</span>,</span>
+<span id="cb1-14"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-14" aria-hidden="true" tabindex="-1"></a>    reg_lambda<span class="op">=</span><span class="fl">5.0</span>,</span>
+<span id="cb1-15"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-15" aria-hidden="true" tabindex="-1"></a>    reg_alpha<span class="op">=</span><span class="fl">0.0</span>,</span>
+<span id="cb1-16"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-16" aria-hidden="true" tabindex="-1"></a>    random_state<span class="op">=</span><span class="dv">42</span>,</span>
+<span id="cb1-17"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-18"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-19" aria-hidden="true" tabindex="-1"></a>model.set_params(early_stopping_rounds<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb1-20"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-20" aria-hidden="true" tabindex="-1"></a>model.fit(X_train, y_train, eval_set<span class="op">=</span>[(X_valid, y_valid)], verbose<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb1-21"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-21" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> model.predict_proba(X_valid)[:, <span class="dv">1</span>]</span>
+<span id="cb1-22"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"PR-AUC:"</span>, average_precision_score(y_valid, p))</span>
+<span id="cb1-23"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"LogLoss:"</span>, log_loss(y_valid, p))</span>
+<span id="cb1-24"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"best iteration:"</span>, model.best_iteration)</span></code></pre></div>
+<p>类别特征较多时，可将列名直接交给 CatBoost：</p>
+<div class="sourceCode" id="cb2" language="Python"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> catboost <span class="im">import</span> CatBoostClassifier</span>
+<span id="cb2-2"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-3" aria-hidden="true" tabindex="-1"></a>cat_cols <span class="op">=</span> [<span class="st">"city"</span>, <span class="st">"channel"</span>, <span class="st">"device"</span>]</span>
+<span id="cb2-4"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> CatBoostClassifier(</span>
+<span id="cb2-5"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-5" aria-hidden="true" tabindex="-1"></a>    loss_function<span class="op">=</span><span class="st">"Logloss"</span>, eval_metric<span class="op">=</span><span class="st">"PRAUC"</span>,</span>
+<span id="cb2-6"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-6" aria-hidden="true" tabindex="-1"></a>    iterations<span class="op">=</span><span class="dv">5000</span>, learning_rate<span class="op">=</span><span class="fl">0.03</span>, depth<span class="op">=</span><span class="dv">7</span>,</span>
+<span id="cb2-7"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-7" aria-hidden="true" tabindex="-1"></a>    l2_leaf_reg<span class="op">=</span><span class="dv">5</span>, random_seed<span class="op">=</span><span class="dv">42</span>, verbose<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb2-8"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-9"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-9" aria-hidden="true" tabindex="-1"></a>model.fit(</span>
+<span id="cb2-10"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-10" aria-hidden="true" tabindex="-1"></a>    X_train, y_train, cat_features<span class="op">=</span>cat_cols,</span>
+<span id="cb2-11"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-11" aria-hidden="true" tabindex="-1"></a>    eval_set<span class="op">=</span>(X_valid, y_valid), early_stopping_rounds<span class="op">=</span><span class="dv">100</span>,</span>
+<span id="cb2-12"><a href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html#cb2-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="自动调参automated-tuning的边界" class="section level2" number="7.5">
+<h2>
+<span class="header-section-number">7.5</span> 自动调参（Automated Tuning）的边界<a class="anchor" aria-label="anchor" href="#%E8%87%AA%E5%8A%A8%E8%B0%83%E5%8F%82automated-tuning%E7%9A%84%E8%BE%B9%E7%95%8C"><i class="fas fa-link"></i></a>
+</h2>
+<p>优先使用随机搜索、贝叶斯优化或 Hyperband/Successive Halving，而不是高维网格穷举。搜索空间应表达机制知识，例如同时约束叶数和深度、学习率与树数联动。每个 trial 必须复用同一折划分；最终性能用嵌套交叉验证或保留测试集确认。调参无法修复数据泄漏、错误标签或不匹配的指标。</p>
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></div>
+<div class="next"><a href="%E8%A7%A3%E9%87%8A%E6%A0%A1%E5%87%86%E4%B8%8E%E9%83%A8%E7%BD%B2interpretation-calibration-and-deployment.html"><span class="header-section-number">8</span> 解释、校准与部署（Interpretation, Calibration, and Deployment）</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice"><span class="header-section-number">7</span> 可靠的算法实践（Reliable Algorithm Practice）</a></li>
+<li><a class="nav-link" href="#%E5%85%88%E6%8A%8A%E9%AA%8C%E8%AF%81%E8%AE%BE%E8%AE%A1validation-design%E6%AD%A3%E7%A1%AE"><span class="header-section-number">7.1</span> 先把验证设计（Validation Design）正确</a></li>
+<li><a class="nav-link" href="#%E8%AF%84%E4%BB%B7%E6%8C%87%E6%A0%87evaluation-metrics%E5%BA%94%E5%8C%B9%E9%85%8D%E5%86%B3%E7%AD%96"><span class="header-section-number">7.2</span> 评价指标（Evaluation Metrics）应匹配决策</a></li>
+<li><a class="nav-link" href="#%E6%8E%A8%E8%8D%90%E7%9A%84%E8%B6%85%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98hyperparameter-tuning%E9%A1%BA%E5%BA%8F"><span class="header-section-number">7.3</span> 推荐的超参数调优（Hyperparameter Tuning）顺序</a></li>
+<li><a class="nav-link" href="#%E4%B8%80%E4%B8%AA%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E6%9D%BF"><span class="header-section-number">7.4</span> 一个可复用的训练模板</a></li>
+<li><a class="nav-link" href="#%E8%87%AA%E5%8A%A8%E8%B0%83%E5%8F%82automated-tuning%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="header-section-number">7.5</span> 自动调参（Automated Tuning）的边界</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Boosting：从原理到实践</strong>: 从 AdaBoost、GBDT 到现代梯度提升树" was written by 系统学习讲义. It was last built on 2026-07-17.</p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>

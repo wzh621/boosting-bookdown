@@ -1,0 +1,25 @@
+.DS_Store
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# 临时检查文件与 LaTeX 中间文件
+tmp/
+output/pdf/
+output/latex/*.aux
+output/latex/*.fdb_latexmk
+output/latex/*.fls
+output/latex/*.log
+output/latex/*.out
+output/latex/*.toc
+output/latex/*.xdv
+output/latex/.texpadtmp/
+missfont.log
+
+# Bookdown 的本地构建目录会同步为版本化的 docs/
+output/bookdown/_book/
+output/bookdown/*.rds
+
+# Notebook 执行时产生的临时绘图文件
+output/notebooks/Rplots.pdf

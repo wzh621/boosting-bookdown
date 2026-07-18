@@ -1,0 +1,21 @@
+bookdown::bs4_book:
+  theme:
+    primary: "#176B87"
+    base_font:
+      google: "Noto Sans SC"
+    heading_font:
+      google: "Noto Serif SC"
+    code_font:
+      google: "JetBrains Mono"
+  css: style.css
+  split_bib: false
+  footnotes_inline: true
+  repo: null
+bookdown::pdf_book:
+  latex_engine: xelatex
+  keep_tex: true
+  toc: true
+  number_sections: true
+  includes:
+    in_header: preamble.tex
+

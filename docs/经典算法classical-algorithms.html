@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>第 3 经典算法（Classical Algorithms） | Boosting：从原理到实践</title>
+<meta name="author" content="系统学习讲义">
+<meta name="description" content="3.1 AdaBoost：样本重加权（Sample Reweighting）  3.1.1 历史出发点：从弱学习（Weak Learning）到自适应资源分配 Boosting 最初要回答的理论问题是：一个只比随机猜测略好的弱学习器，能否被系统地转化为任意准确的强学习器？Freund 与 Schapire 的 AdaBoost...">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="第 3 经典算法（Classical Algorithms） | Boosting：从原理到实践">
+<meta property="og:type" content="book">
+<meta property="og:description" content="3.1 AdaBoost：样本重加权（Sample Reweighting）  3.1.1 历史出发点：从弱学习（Weak Learning）到自适应资源分配 Boosting 最初要回答的理论问题是：一个只比随机猜测略好的弱学习器，能否被系统地转化为任意准确的强学习器？Freund 与 Schapire 的 AdaBoost...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="第 3 经典算法（Classical Algorithms） | Boosting：从原理到实践">
+<meta name="twitter:description" content="3.1 AdaBoost：样本重加权（Sample Reweighting）  3.1.1 历史出发点：从弱学习（Weak Learning）到自适应资源分配 Boosting 最初要回答的理论问题是：一个只比随机猜测略好的弱学习器，能否被系统地转化为任意准确的强学习器？Freund 与 Schapire 的 AdaBoost...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><link href="libs/Noto_Sans_SC-0.4.10/font.css" rel="stylesheet">
+<link href="libs/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="libs/Noto_Serif_SC-0.4.10/font.css" rel="stylesheet">
+<script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="从 AdaBoost、GBDT 到现代梯度提升树">Boosting：从原理到实践</a>:
+        <small class="text-muted">从 AdaBoost、GBDT 到现代梯度提升树</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">前言</a></li>
+<li><a class="" href="%E4%B8%80%E9%A1%B5%E6%80%BB%E8%A7%88at-a-glance.html"><span class="header-section-number">1</span> 一页总览（At a Glance）</a></li>
+<li><a class="" href="%E7%BB%9F%E4%B8%80%E6%95%B0%E5%AD%A6%E8%A7%86%E8%A7%92unified-mathematical-view.html"><span class="header-section-number">2</span> 统一数学视角（Unified Mathematical View）</a></li>
+<li><a class="active" href="%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms.html"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></li>
+<li><a class="" href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></li>
+<li><a class="" href="%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions.html"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></li>
+<li><a class="" href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></li>
+<li><a class="" href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html"><span class="header-section-number">7</span> 可靠的算法实践（Reliable Algorithm Practice）</a></li>
+<li><a class="" href="%E8%A7%A3%E9%87%8A%E6%A0%A1%E5%87%86%E4%B8%8E%E9%83%A8%E7%BD%B2interpretation-calibration-and-deployment.html"><span class="header-section-number">8</span> 解释、校准与部署（Interpretation, Calibration, and Deployment）</a></li>
+<li><a class="" href="%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BAcommon-pitfalls.html"><span class="header-section-number">9</span> 常见误区（Common Pitfalls）</a></li>
+<li><a class="" href="%E5%BB%BA%E8%AE%AE%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BFsuggested-learning-path.html"><span class="header-section-number">10</span> 建议学习路线（Suggested Learning Path）</a></li>
+<li><a class="" href="%E7%BB%93%E8%AE%BAconclusion.html"><span class="header-section-number">11</span> 结论（Conclusion）</a></li>
+<li><a class="" href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html">参考文献</a></li>
+<li><a class="" href="%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary.html">中英术语表（Chinese–English Glossary）</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="经典算法classical-algorithms" class="section level1" number="3">
+<h1>
+<span class="header-section-number">第 3</span> 经典算法（Classical Algorithms）<a class="anchor" aria-label="anchor" href="#%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms"><i class="fas fa-link"></i></a>
+</h1>
+<div id="adaboost样本重加权sample-reweighting" class="section level2" number="3.1">
+<h2>
+<span class="header-section-number">3.1</span> AdaBoost：样本重加权（Sample Reweighting）<a class="anchor" aria-label="anchor" href="#adaboost%E6%A0%B7%E6%9C%AC%E9%87%8D%E5%8A%A0%E6%9D%83sample-reweighting"><i class="fas fa-link"></i></a>
+</h2>
+<div id="历史出发点从弱学习weak-learning到自适应资源分配" class="section level3" number="3.1.1">
+<h3>
+<span class="header-section-number">3.1.1</span> 历史出发点：从弱学习（Weak Learning）到自适应资源分配<a class="anchor" aria-label="anchor" href="#%E5%8E%86%E5%8F%B2%E5%87%BA%E5%8F%91%E7%82%B9%E4%BB%8E%E5%BC%B1%E5%AD%A6%E4%B9%A0weak-learning%E5%88%B0%E8%87%AA%E9%80%82%E5%BA%94%E8%B5%84%E6%BA%90%E5%88%86%E9%85%8D"><i class="fas fa-link"></i></a>
+</h3>
+<p>Boosting 最初要回答的理论问题是：一个只比随机猜测略好的<strong>弱学习器</strong>，能否被系统地转化为任意准确的<strong>强学习器</strong>？Freund 与 Schapire 的 AdaBoost 来自更一般的在线决策与乘法权重思想：把当前权重看成有限”注意力资源”，本轮预测正确的样本减少资源，预测错误的样本保留或增加资源，于是下一轮弱学习器会看到一个更困难的分布<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-freund1997" role="doc-biblioref">Freund and Schapire 1997</a>)</span>。</p>
+<p>这里有一个容易混淆的历史细节：原始 AdaBoost 是从乘法权重与弱学习理论推导的；“最小化指数损失”是后来极有解释力的统计视角，它解释了同一组更新为何自然，但不应倒置成唯一的原始动机<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-friedman2000" role="doc-biblioref">J. Friedman, Hastie, and Tibshirani 2000</a>)</span>。</p>
+<p>二分类令 <span class="math inline">\(y_i\in\{-1,+1\}\)</span>，初始分布 <span class="math inline">\(w_i^{(1)}=1/n\)</span>。第 <span class="math inline">\(m\)</span> 轮弱学习器在当前分布上训练 <span class="math inline">\(h_m(x)\in\{-1,+1\}\)</span>，其加权错误率为 <span class="math display">\[\epsilon_m=\sum_{i=1}^n w_i^{(m)}\mathbb I\{y_i\ne h_m(x_i)\},
+\qquad \sum_iw_i^{(m)}=1.\]</span> 若 <span class="math inline">\(\epsilon_m&lt;1/2\)</span>，该学习器优于随机猜测。最终模型采用加权多数投票 <span class="math display">\[F_M(x)=\sum_{m=1}^M\alpha_mh_m(x),\qquad H(x)=\operatorname{sign}\{F_M(x)\}.\]</span></p>
+</div>
+<div id="为什么指数损失exponential-loss是一个合理选择" class="section level3" number="3.1.2">
+<h3>
+<span class="header-section-number">3.1.2</span> 为什么指数损失（Exponential Loss）是一个合理选择？<a class="anchor" aria-label="anchor" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%8C%87%E6%95%B0%E6%8D%9F%E5%A4%B1exponential-loss%E6%98%AF%E4%B8%80%E4%B8%AA%E5%90%88%E7%90%86%E9%80%89%E6%8B%A9"><i class="fas fa-link"></i></a>
+</h3>
+<p>分类真正关心的是 <span class="math inline">\(0\)</span>–<span class="math inline">\(1\)</span> 损失 <span class="math inline">\(\mathbb I\{yF(x)\le0\}\)</span>，但它不连续、几乎处处梯度为零，难以逐步优化。定义 margin 为 <span class="math inline">\(yF(x)\)</span>，则 <span class="math display">\[\mathbb I\{yF(x)\le0\}\le \exp\{-yF(x)\}.\]</span> 指数损失因此是训练错误的光滑上界。它还有两个特殊优点：一是加法更新后能够乘法分解，从而形成样本权重；二是每轮步长有闭式解。代价是它会指数级惩罚负 margin，因此对离群点和错误标签敏感。</p>
+<p>指数损失也具有正确的分类方向。令 <span class="math inline">\(p(x)=P(Y=1\mid X=x)\)</span>，固定 <span class="math inline">\(x\)</span> 时的条件风险为 <span class="math display">\[R(F\mid x)=p(x)e^{-F(x)}+[1-p(x)]e^{F(x)}.\]</span> 令导数为零，得到 <span class="math display">\[\begin{aligned}
+-p e^{-F}+(1-p)e^F&amp;=0,\\
+e^{2F}&amp;=\frac{p}{1-p},\\
+F^*(x)&amp;=\frac12\log\frac{p(x)}{1-p(x)}.\end{aligned}\]</span> 所以 <span class="math inline">\(\operatorname{sign}(F^*)\)</span> 与 Bayes 最优分类方向一致，并且可由 <span class="math inline">\(p(x)=1/[1+\exp\{-2F(x)\}]\)</span> 恢复概率意义。需要注意，AdaBoost 的原始分数通常并未良好校准，实践中仍应单独检查概率校准。</p>
+</div>
+<div id="由指数损失逐步推出弱学习器权重" class="section level3" number="3.1.3">
+<h3>
+<span class="header-section-number">3.1.3</span> 由指数损失逐步推出弱学习器权重<a class="anchor" aria-label="anchor" href="#%E7%94%B1%E6%8C%87%E6%95%B0%E6%8D%9F%E5%A4%B1%E9%80%90%E6%AD%A5%E6%8E%A8%E5%87%BA%E5%BC%B1%E5%AD%A6%E4%B9%A0%E5%99%A8%E6%9D%83%E9%87%8D"><i class="fas fa-link"></i></a>
+</h3>
+<p>在第 <span class="math inline">\(m\)</span> 轮固定已有模型 <span class="math inline">\(F_{m-1}\)</span> 和候选弱学习器 <span class="math inline">\(h_m\)</span>，只选择步长 <span class="math inline">\(\alpha\)</span>： <span class="math display">\[\begin{aligned}
+\mathcal L(\alpha)
+&amp;=\sum_i\exp\{-y_i[F_{m-1}(x_i)+\alpha h_m(x_i)]\}\\
+&amp;=\sum_i \underbrace{\exp\{-y_iF_{m-1}(x_i)\}}_{\widetilde w_i^{(m)}}
+          \exp\{-\alpha y_ih_m(x_i)\}.\end{aligned}\]</span> 将 <span class="math inline">\(\widetilde w_i\)</span> 归一化为 <span class="math inline">\(w_i\)</span>。正确分类时 <span class="math inline">\(y_ih_m=+1\)</span>，错分时为 <span class="math inline">\(-1\)</span>，于是忽略与 <span class="math inline">\(\alpha\)</span> 无关的常数后 <span class="math display">\[\mathcal L(\alpha)=(1-\epsilon_m)e^{-\alpha}+\epsilon_me^{\alpha}.\]</span> 求导并令其为零： <span class="math display">\[\begin{aligned}
+-(1-\epsilon_m)e^{-\alpha}+\epsilon_me^\alpha&amp;=0,\\
+e^{2\alpha}&amp;=\frac{1-\epsilon_m}{\epsilon_m},\\
+\alpha_m&amp;=\boxed{\frac12\log\frac{1-\epsilon_m}{\epsilon_m}}.\end{aligned}\]</span> 因此 <span class="math inline">\(\epsilon_m\)</span> 越小，投票权越大；<span class="math inline">\(\epsilon_m=1/2\)</span> 时 <span class="math inline">\(\alpha_m=0\)</span>；若大于 <span class="math inline">\(1/2\)</span>，可翻转二分类器的输出方向。</p>
+</div>
+<div id="由加法模型推出样本权重更新" class="section level3" number="3.1.4">
+<h3>
+<span class="header-section-number">3.1.4</span> 由加法模型推出样本权重更新<a class="anchor" aria-label="anchor" href="#%E7%94%B1%E5%8A%A0%E6%B3%95%E6%A8%A1%E5%9E%8B%E6%8E%A8%E5%87%BA%E6%A0%B7%E6%9C%AC%E6%9D%83%E9%87%8D%E6%9B%B4%E6%96%B0"><i class="fas fa-link"></i></a>
+</h3>
+<p>下一轮的未归一化权重等于新的指数损失贡献： <span class="math display">\[\begin{aligned}
+\widetilde w_i^{(m+1)}
+&amp;=\exp\{-y_iF_m(x_i)\}\\
+&amp;=\exp\{-y_iF_{m-1}(x_i)\}\exp\{-\alpha_my_ih_m(x_i)\}\\
+&amp;=\widetilde w_i^{(m)}\exp\{-\alpha_my_ih_m(x_i)\}.\end{aligned}\]</span> 归一化后得到标准 AdaBoost 更新 <span class="math display">\[\boxed{w_i^{(m+1)}=
+\frac{w_i^{(m)}\exp\{-\alpha_my_ih_m(x_i)\}}{Z_m}},
+\quad
+Z_m=\sum_iw_i^{(m)}\exp\{-\alpha_my_ih_m(x_i)\}.\]</span> 正确点乘 <span class="math inline">\(e^{-\alpha_m}\)</span>，错分点乘 <span class="math inline">\(e^{+\alpha_m}\)</span>。因此真正变化的是<strong>相对权重</strong>；除以 <span class="math inline">\(Z_m\)</span> 只是把总和恢复为 1。</p>
+</div>
+<div id="训练错误为什么会下降" class="section level3" number="3.1.5">
+<h3>
+<span class="header-section-number">3.1.5</span> 训练错误为什么会下降？<a class="anchor" aria-label="anchor" href="#%E8%AE%AD%E7%BB%83%E9%94%99%E8%AF%AF%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E4%B8%8B%E9%99%8D"><i class="fas fa-link"></i></a>
+</h3>
+<p>因为 <span class="math inline">\(0\)</span>–<span class="math inline">\(1\)</span> 损失被指数损失上界控制，且每轮归一化常数为 <span class="math display">\[Z_m=(1-\epsilon_m)e^{-\alpha_m}+\epsilon_me^{\alpha_m}
+=2\sqrt{\epsilon_m(1-\epsilon_m)},\]</span> 所以训练错误率满足 <span class="math display">\[\widehat R_{\mathrm{train}}
+\le \frac1n\sum_i e^{-y_iF_M(x_i)}
+=\prod_{m=1}^M Z_m.\]</span> 若写 <span class="math inline">\(\epsilon_m=1/2-\gamma_m\)</span>，则可进一步得到常用上界 <span class="math display">\[\widehat R_{\mathrm{train}}\le
+\exp\left(-2\sum_{m=1}^M\gamma_m^2\right).\]</span> 这说明只要每轮都保持正的弱学习优势 <span class="math inline">\(\gamma_m&gt;0\)</span>，训练错误上界会快速下降；但该结论不保证在标签噪声下仍有良好测试误差。</p>
+</div>
+</div>
+<div id="梯度提升-梯度提升决策树gradient-boosting-gbdt" class="section level2" number="3.2">
+<h2>
+<span class="header-section-number">3.2</span> 梯度提升 / 梯度提升决策树（Gradient Boosting / GBDT）<a class="anchor" aria-label="anchor" href="#%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E5%86%B3%E7%AD%96%E6%A0%91gradient-boosting-gbdt"><i class="fas fa-link"></i></a>
+</h2>
+<p>Friedman 将 Boosting 推广为对任意可微损失的函数空间优化<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-friedman2001" role="doc-biblioref">J. H. Friedman 2001</a>)</span>。其关键变化是：不再把”错分样本加权”当作唯一机制，而把新学习器理解为经验风险在<strong>函数空间中的下降方向</strong>。</p>
+<div id="第一步逐步加法优化stagewise-additive-optimization" class="section level3" number="3.2.1">
+<h3>
+<span class="header-section-number">3.2.1</span> 第一步：逐步加法优化（Stagewise Additive Optimization）<a class="anchor" aria-label="anchor" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%E9%80%90%E6%AD%A5%E5%8A%A0%E6%B3%95%E4%BC%98%E5%8C%96stagewise-additive-optimization"><i class="fas fa-link"></i></a>
+</h3>
+<p>理想目标是 <span class="math display">\[F^*=\arg\min_F\sum_{i=1}^nL(y_i,F(x_i)).\]</span> 直接在所有函数中搜索不可行，因此采用前向逐步策略。在已有 <span class="math inline">\(F_{m-1}\)</span> 后，只寻找一个新函数 <span class="math inline">\(h_m\)</span> 和步长 <span class="math inline">\(\rho_m\)</span>： <span class="math display">\[(\rho_m,h_m)=\arg\min_{\rho,h}
+\sum_iL\bigl(y_i,F_{m-1}(x_i)+\rho h(x_i)\bigr).\]</span> 即使 <span class="math inline">\(h\)</span> 被限制为浅树，联合优化树结构与步长仍很困难，于是进一步采用梯度近似。</p>
+</div>
+<div id="第二步计算函数空间负梯度negative-functional-gradient" class="section level3" number="3.2.2">
+<h3>
+<span class="header-section-number">3.2.2</span> 第二步：计算函数空间负梯度（Negative Functional Gradient）<a class="anchor" aria-label="anchor" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%E8%AE%A1%E7%AE%97%E5%87%BD%E6%95%B0%E7%A9%BA%E9%97%B4%E8%B4%9F%E6%A2%AF%E5%BA%A6negative-functional-gradient"><i class="fas fa-link"></i></a>
+</h3>
+<p>把每个训练点上的函数值 <span class="math inline">\(F(x_i)\)</span> 看成一个坐标。经验风险对第 <span class="math inline">\(i\)</span> 个坐标的负梯度为 <span class="math display">\[r_{im}=-\left.
+\frac{\partial L(y_i,F(x_i))}{\partial F(x_i)}
+\right|_{F=F_{m-1}}.\]</span> 如果允许为每个样本单独修改预测，最速下降会直接沿向量 <span class="math inline">\((r_{1m},\ldots,r_{nm})\)</span> 移动。但那只会记住训练样本，无法对新 <span class="math inline">\(x\)</span> 泛化。因此用弱学习器类 <span class="math inline">\(\mathcal H\)</span> 中的一棵树去逼近这个方向： <span class="math display">\[h_m=\arg\min_{h\in\mathcal H}\sum_i[r_{im}-h(x_i)]^2.\]</span> 这里的平方拟合损失只是把梯度向量投影到”可由浅树表示的函数集合”；它不要求原任务本身使用平方损失。</p>
+</div>
+<div id="第三步确定步长step-size并更新" class="section level3" number="3.2.3">
+<h3>
+<span class="header-section-number">3.2.3</span> 第三步：确定步长（Step Size）并更新<a class="anchor" aria-label="anchor" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%E7%A1%AE%E5%AE%9A%E6%AD%A5%E9%95%BFstep-size%E5%B9%B6%E6%9B%B4%E6%96%B0"><i class="fas fa-link"></i></a>
+</h3>
+<p>树结构确定后，沿该方向做一维线搜索： <span class="math display">\[\rho_m=\arg\min_\rho\sum_i
+L\bigl(y_i,F_{m-1}(x_i)+\rho h_m(x_i)\bigr),
+\qquad
+F_m=F_{m-1}+\eta\rho_mh_m.\]</span> 其中 <span class="math inline">\(\eta\in(0,1]\)</span> 是 shrinkage。线搜索给出本轮理想步长，<span class="math inline">\(\eta\)</span> 再有意缩小它，相当于只部分相信单棵树，以更多轮换取更细的优化路径和更强正则化。</p>
+</div>
+<div id="树叶中的线搜索leaf-wise-line-search" class="section level3" number="3.2.4">
+<h3>
+<span class="header-section-number">3.2.4</span> 树叶中的线搜索（Leaf-wise Line Search）<a class="anchor" aria-label="anchor" href="#%E6%A0%91%E5%8F%B6%E4%B8%AD%E7%9A%84%E7%BA%BF%E6%90%9C%E7%B4%A2leaf-wise-line-search"><i class="fas fa-link"></i></a>
+</h3>
+<p>回归树把输入空间划成叶区 <span class="math inline">\(R_{jm}\)</span>，第 <span class="math inline">\(m\)</span> 棵树写成 <span class="math display">\[h_m(x)=\sum_{j=1}^{J_m}\gamma_{jm}\mathbb I(x\in R_{jm}),\quad
+\gamma_{jm}=\arg\min_\gamma\sum_{x_i\in R_{jm}}L(y_i,F_{m-1}(x_i)+\gamma).\]</span> 不同叶子可选择不同的 <span class="math inline">\(\gamma_{jm}\)</span>，因此比全树共享一个 <span class="math inline">\(\rho_m\)</span> 更灵活。最终更新为 <span class="math display">\[F_m(x)=F_{m-1}(x)+\eta\sum_{j=1}^{J_m}\gamma_{jm}\mathbb I(x\in R_{jm}).\]</span></p>
+</div>
+<div id="平方损失squared-loss为何变成普通残差residual" class="section level3" number="3.2.5">
+<h3>
+<span class="header-section-number">3.2.5</span> 平方损失（Squared Loss）为何变成普通残差（Residual）？<a class="anchor" aria-label="anchor" href="#%E5%B9%B3%E6%96%B9%E6%8D%9F%E5%A4%B1squared-loss%E4%B8%BA%E4%BD%95%E5%8F%98%E6%88%90%E6%99%AE%E9%80%9A%E6%AE%8B%E5%B7%AEresidual"><i class="fas fa-link"></i></a>
+</h3>
+<p>令 <span class="math inline">\(L(y,F)=\frac12(y-F)^2\)</span>，则 <span class="math display">\[\begin{aligned}
+\frac{\partial L}{\partial F}&amp;=F-y,\\
+r_{im}&amp;=-(F_{m-1}(x_i)-y_i)=y_i-F_{m-1}(x_i).\end{aligned}\]</span> 初始常数由 <span class="math display">\[F_0=\arg\min_c\sum_i\frac12(y_i-c)^2\]</span> 得到。对 <span class="math inline">\(c\)</span> 求导：<span class="math inline">\(\sum_i(c-y_i)=0\)</span>，所以 <span class="math inline">\(F_0=\bar y\)</span>。固定叶区后，叶值同样是该叶中残差均值： <span class="math display">\[\gamma_{jm}=\frac{1}{|R_{jm}|}\sum_{x_i\in R_{jm}}
+[y_i-F_{m-1}(x_i)].\]</span> 这正对应从零实现代码中的”初始化为均值、计算 residual、用树拟合 residual、按学习率累加”四行。</p>
+</div>
+<div id="二元对数损失binary-log-loss的伪残差pseudo-residual" class="section level3" number="3.2.6">
+<h3>
+<span class="header-section-number">3.2.6</span> 二元对数损失（Binary Log Loss）的伪残差（Pseudo-Residual）<a class="anchor" aria-label="anchor" href="#%E4%BA%8C%E5%85%83%E5%AF%B9%E6%95%B0%E6%8D%9F%E5%A4%B1binary-log-loss%E7%9A%84%E4%BC%AA%E6%AE%8B%E5%B7%AEpseudo-residual"><i class="fas fa-link"></i></a>
+</h3>
+<p>若 <span class="math inline">\(y_i\in\{0,1\}\)</span>，令 <span class="math inline">\(p_i=\sigma(F_i)=1/(1+e^{-F_i})\)</span>，二元交叉熵可写成 <span class="math display">\[L(y_i,F_i)=\log(1+e^{F_i})-y_iF_i.\]</span> 于是 <span class="math display">\[\frac{\partial L}{\partial F_i}=p_i-y_i,\qquad
+r_{im}=y_i-p_i.\]</span> 所以分类 GBDT 拟合的不是硬标签错误，而是”真实标签减当前概率”。一个被模型以 <span class="math inline">\(0.99\)</span> 概率正确预测的样本梯度很小；一个真实为 1 却只预测 <span class="math inline">\(0.1\)</span> 的样本梯度很大。</p>
+<p>常见损失包括平方误差、绝对误差、Huber、Quantile、二元/多元交叉熵、Poisson 与 Tweedie。损失应由业务分布和决策代价决定，不应只沿用默认值。</p>
+</div>
+</div>
+<div id="随机梯度提升stochastic-gradient-boosting" class="section level2" number="3.3">
+<h2>
+<span class="header-section-number">3.3</span> 随机梯度提升（Stochastic Gradient Boosting）<a class="anchor" aria-label="anchor" href="#%E9%9A%8F%E6%9C%BA%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87stochastic-gradient-boosting"><i class="fas fa-link"></i></a>
+</h2>
+<p>每轮只从训练集无放回抽取一部分样本训练新树，即 <span class="math inline">\(\texttt{subsample}&lt;1\)</span>。它把 Bagging 的随机性引入 Boosting，常带来更好的泛化与更低成本。若再做列采样，可进一步去相关；代价是单轮梯度估计噪声变大。</p>
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="%E7%BB%9F%E4%B8%80%E6%95%B0%E5%AD%A6%E8%A7%86%E8%A7%92unified-mathematical-view.html"><span class="header-section-number">2</span> 统一数学视角（Unified Mathematical View）</a></div>
+<div class="next"><a href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></li>
+<li>
+<a class="nav-link" href="#adaboost%E6%A0%B7%E6%9C%AC%E9%87%8D%E5%8A%A0%E6%9D%83sample-reweighting"><span class="header-section-number">3.1</span> AdaBoost：样本重加权（Sample Reweighting）</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#%E5%8E%86%E5%8F%B2%E5%87%BA%E5%8F%91%E7%82%B9%E4%BB%8E%E5%BC%B1%E5%AD%A6%E4%B9%A0weak-learning%E5%88%B0%E8%87%AA%E9%80%82%E5%BA%94%E8%B5%84%E6%BA%90%E5%88%86%E9%85%8D"><span class="header-section-number">3.1.1</span> 历史出发点：从弱学习（Weak Learning）到自适应资源分配</a></li>
+<li><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%8C%87%E6%95%B0%E6%8D%9F%E5%A4%B1exponential-loss%E6%98%AF%E4%B8%80%E4%B8%AA%E5%90%88%E7%90%86%E9%80%89%E6%8B%A9"><span class="header-section-number">3.1.2</span> 为什么指数损失（Exponential Loss）是一个合理选择？</a></li>
+<li><a class="nav-link" href="#%E7%94%B1%E6%8C%87%E6%95%B0%E6%8D%9F%E5%A4%B1%E9%80%90%E6%AD%A5%E6%8E%A8%E5%87%BA%E5%BC%B1%E5%AD%A6%E4%B9%A0%E5%99%A8%E6%9D%83%E9%87%8D"><span class="header-section-number">3.1.3</span> 由指数损失逐步推出弱学习器权重</a></li>
+<li><a class="nav-link" href="#%E7%94%B1%E5%8A%A0%E6%B3%95%E6%A8%A1%E5%9E%8B%E6%8E%A8%E5%87%BA%E6%A0%B7%E6%9C%AC%E6%9D%83%E9%87%8D%E6%9B%B4%E6%96%B0"><span class="header-section-number">3.1.4</span> 由加法模型推出样本权重更新</a></li>
+<li><a class="nav-link" href="#%E8%AE%AD%E7%BB%83%E9%94%99%E8%AF%AF%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E4%B8%8B%E9%99%8D"><span class="header-section-number">3.1.5</span> 训练错误为什么会下降？</a></li>
+</ul>
+</li>
+<li>
+<a class="nav-link" href="#%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E5%86%B3%E7%AD%96%E6%A0%91gradient-boosting-gbdt"><span class="header-section-number">3.2</span> 梯度提升 / 梯度提升决策树（Gradient Boosting / GBDT）</a><ul class="nav navbar-nav">
+<li><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%E9%80%90%E6%AD%A5%E5%8A%A0%E6%B3%95%E4%BC%98%E5%8C%96stagewise-additive-optimization"><span class="header-section-number">3.2.1</span> 第一步：逐步加法优化（Stagewise Additive Optimization）</a></li>
+<li><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%E8%AE%A1%E7%AE%97%E5%87%BD%E6%95%B0%E7%A9%BA%E9%97%B4%E8%B4%9F%E6%A2%AF%E5%BA%A6negative-functional-gradient"><span class="header-section-number">3.2.2</span> 第二步：计算函数空间负梯度（Negative Functional Gradient）</a></li>
+<li><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%E7%A1%AE%E5%AE%9A%E6%AD%A5%E9%95%BFstep-size%E5%B9%B6%E6%9B%B4%E6%96%B0"><span class="header-section-number">3.2.3</span> 第三步：确定步长（Step Size）并更新</a></li>
+<li><a class="nav-link" href="#%E6%A0%91%E5%8F%B6%E4%B8%AD%E7%9A%84%E7%BA%BF%E6%90%9C%E7%B4%A2leaf-wise-line-search"><span class="header-section-number">3.2.4</span> 树叶中的线搜索（Leaf-wise Line Search）</a></li>
+<li><a class="nav-link" href="#%E5%B9%B3%E6%96%B9%E6%8D%9F%E5%A4%B1squared-loss%E4%B8%BA%E4%BD%95%E5%8F%98%E6%88%90%E6%99%AE%E9%80%9A%E6%AE%8B%E5%B7%AEresidual"><span class="header-section-number">3.2.5</span> 平方损失（Squared Loss）为何变成普通残差（Residual）？</a></li>
+<li><a class="nav-link" href="#%E4%BA%8C%E5%85%83%E5%AF%B9%E6%95%B0%E6%8D%9F%E5%A4%B1binary-log-loss%E7%9A%84%E4%BC%AA%E6%AE%8B%E5%B7%AEpseudo-residual"><span class="header-section-number">3.2.6</span> 二元对数损失（Binary Log Loss）的伪残差（Pseudo-Residual）</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#%E9%9A%8F%E6%9C%BA%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87stochastic-gradient-boosting"><span class="header-section-number">3.3</span> 随机梯度提升（Stochastic Gradient Boosting）</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Boosting：从原理到实践</strong>: 从 AdaBoost、GBDT 到现代梯度提升树" was written by 系统学习讲义. It was last built on 2026-07-17.</p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>

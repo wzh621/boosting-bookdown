@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+
+# 只在本次提交确实修改了 Bookdown 输入文件时重建，
+# 避免每次提交 README 或其他资料都重复执行耗时渲染。
+if git diff --cached --name-only --diff-filter=ACMR | \
+  grep -Eq '^output/bookdown/.*\.(Rmd|rmd|yml|yaml|css|bib|tex)$'; then
+  echo "检测到 Bookdown 源文件变化，正在自动重建 docs/……"
+  "${PROJECT_ROOT}/scripts/build_site.sh"
+  git add -A -- "${PROJECT_ROOT}/docs"
+fi
+

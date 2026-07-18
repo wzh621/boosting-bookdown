@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>第 5 专项扩展（Specialized Extensions） | Boosting：从原理到实践</title>
+<meta name="author" content="系统学习讲义">
+<meta name="description" content="5.1 LogitBoost 与 GentleBoost 从统计视角改造分类 Boosting；GentleBoost 往往比原始 AdaBoost 的权重更新更温和。  5.2 DART 训练新树时随机丢弃已有树并做归一化，以缓解早期树占主导和后期树过度专门化；可用于回归、分类和排序，但训练与预测一致性、早停解释和参数敏感性更复杂(Rashmi and Gilad-Bachrach...">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="第 5 专项扩展（Specialized Extensions） | Boosting：从原理到实践">
+<meta property="og:type" content="book">
+<meta property="og:description" content="5.1 LogitBoost 与 GentleBoost 从统计视角改造分类 Boosting；GentleBoost 往往比原始 AdaBoost 的权重更新更温和。  5.2 DART 训练新树时随机丢弃已有树并做归一化，以缓解早期树占主导和后期树过度专门化；可用于回归、分类和排序，但训练与预测一致性、早停解释和参数敏感性更复杂(Rashmi and Gilad-Bachrach...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="第 5 专项扩展（Specialized Extensions） | Boosting：从原理到实践">
+<meta name="twitter:description" content="5.1 LogitBoost 与 GentleBoost 从统计视角改造分类 Boosting；GentleBoost 往往比原始 AdaBoost 的权重更新更温和。  5.2 DART 训练新树时随机丢弃已有树并做归一化，以缓解早期树占主导和后期树过度专门化；可用于回归、分类和排序，但训练与预测一致性、早停解释和参数敏感性更复杂(Rashmi and Gilad-Bachrach...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><link href="libs/Noto_Sans_SC-0.4.10/font.css" rel="stylesheet">
+<link href="libs/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="libs/Noto_Serif_SC-0.4.10/font.css" rel="stylesheet">
+<script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="从 AdaBoost、GBDT 到现代梯度提升树">Boosting：从原理到实践</a>:
+        <small class="text-muted">从 AdaBoost、GBDT 到现代梯度提升树</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">前言</a></li>
+<li><a class="" href="%E4%B8%80%E9%A1%B5%E6%80%BB%E8%A7%88at-a-glance.html"><span class="header-section-number">1</span> 一页总览（At a Glance）</a></li>
+<li><a class="" href="%E7%BB%9F%E4%B8%80%E6%95%B0%E5%AD%A6%E8%A7%86%E8%A7%92unified-mathematical-view.html"><span class="header-section-number">2</span> 统一数学视角（Unified Mathematical View）</a></li>
+<li><a class="" href="%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms.html"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></li>
+<li><a class="" href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></li>
+<li><a class="active" href="%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions.html"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></li>
+<li><a class="" href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></li>
+<li><a class="" href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html"><span class="header-section-number">7</span> 可靠的算法实践（Reliable Algorithm Practice）</a></li>
+<li><a class="" href="%E8%A7%A3%E9%87%8A%E6%A0%A1%E5%87%86%E4%B8%8E%E9%83%A8%E7%BD%B2interpretation-calibration-and-deployment.html"><span class="header-section-number">8</span> 解释、校准与部署（Interpretation, Calibration, and Deployment）</a></li>
+<li><a class="" href="%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BAcommon-pitfalls.html"><span class="header-section-number">9</span> 常见误区（Common Pitfalls）</a></li>
+<li><a class="" href="%E5%BB%BA%E8%AE%AE%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BFsuggested-learning-path.html"><span class="header-section-number">10</span> 建议学习路线（Suggested Learning Path）</a></li>
+<li><a class="" href="%E7%BB%93%E8%AE%BAconclusion.html"><span class="header-section-number">11</span> 结论（Conclusion）</a></li>
+<li><a class="" href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html">参考文献</a></li>
+<li><a class="" href="%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary.html">中英术语表（Chinese–English Glossary）</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="专项扩展specialized-extensions" class="section level1" number="5">
+<h1>
+<span class="header-section-number">第 5</span> 专项扩展（Specialized Extensions）<a class="anchor" aria-label="anchor" href="#%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions"><i class="fas fa-link"></i></a>
+</h1>
+<div id="logitboost-与-gentleboost" class="section level2" number="5.1">
+<h2>
+<span class="header-section-number">5.1</span> LogitBoost 与 GentleBoost<a class="anchor" aria-label="anchor" href="#logitboost-%E4%B8%8E-gentleboost"><i class="fas fa-link"></i></a>
+</h2>
+<p>从统计视角改造分类 Boosting；GentleBoost 往往比原始 AdaBoost 的权重更新更温和。</p>
+</div>
+<div id="dart" class="section level2" number="5.2">
+<h2>
+<span class="header-section-number">5.2</span> DART<a class="anchor" aria-label="anchor" href="#dart"><i class="fas fa-link"></i></a>
+</h2>
+<p>训练新树时随机丢弃已有树并做归一化，以缓解早期树占主导和后期树过度专门化；可用于回归、分类和排序，但训练与预测一致性、早停解释和参数敏感性更复杂<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-rashmi2015" role="doc-biblioref">Rashmi and Gilad-Bachrach 2015</a>)</span>。</p>
+</div>
+<div id="lambdamart" class="section level2" number="5.3">
+<h2>
+<span class="header-section-number">5.3</span> LambdaMART<a class="anchor" aria-label="anchor" href="#lambdamart"><i class="fas fa-link"></i></a>
+</h2>
+<p>MART/GBDT 与 LambdaRank 的结合，用与排序指标变化相关的 “lambda 梯度” 训练树，是搜索、推荐重排的经典方案<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-burges2010" role="doc-biblioref">Burges 2010</a>)</span>。验证必须按 query 分组，指标常用 <a href="mailto:NDCG@k" class="email">NDCG@k</a>、MAP、MRR。</p>
+</div>
+<div id="ngboost" class="section level2" number="5.4">
+<h2>
+<span class="header-section-number">5.4</span> NGBoost<a class="anchor" aria-label="anchor" href="#ngboost"><i class="fas fa-link"></i></a>
+</h2>
+<p>对条件分布的多个参数做自然梯度提升，输出完整预测分布而非单点，适合需要不确定性估计的回归<span class="citation">(<a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html#ref-duan2020" role="doc-biblioref">Duan et al. 2020</a>)</span>。需检查分布假设与概率校准。</p>
+</div>
+<div id="分位数提升quantile-boosting" class="section level2" number="5.5">
+<h2>
+<span class="header-section-number">5.5</span> 分位数提升（Quantile Boosting）<a class="anchor" aria-label="anchor" href="#%E5%88%86%E4%BD%8D%E6%95%B0%E6%8F%90%E5%8D%87quantile-boosting"><i class="fas fa-link"></i></a>
+</h2>
+<p>分别学习多个条件分位数，构造非参数预测区间；需防止分位数交叉，并评估 coverage 与 interval width。</p>
+</div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></div>
+<div class="next"><a href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav">
+<li><a class="nav-link" href="#%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></li>
+<li><a class="nav-link" href="#logitboost-%E4%B8%8E-gentleboost"><span class="header-section-number">5.1</span> LogitBoost 与 GentleBoost</a></li>
+<li><a class="nav-link" href="#dart"><span class="header-section-number">5.2</span> DART</a></li>
+<li><a class="nav-link" href="#lambdamart"><span class="header-section-number">5.3</span> LambdaMART</a></li>
+<li><a class="nav-link" href="#ngboost"><span class="header-section-number">5.4</span> NGBoost</a></li>
+<li><a class="nav-link" href="#%E5%88%86%E4%BD%8D%E6%95%B0%E6%8F%90%E5%8D%87quantile-boosting"><span class="header-section-number">5.5</span> 分位数提升（Quantile Boosting）</a></li>
+</ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Boosting：从原理到实践</strong>: 从 AdaBoost、GBDT 到现代梯度提升树" was written by 系统学习讲义. It was last built on 2026-07-17.</p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>

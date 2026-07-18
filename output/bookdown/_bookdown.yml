@@ -1,0 +1,11 @@
+book_filename: "boosting-book"
+delete_merged_file: true
+output_dir: "_book"
+new_session: true
+rmd_files:
+  - "index.Rmd"
+  - "01-content.Rmd"
+  - "02-glossary.Rmd"
+language:
+  ui:
+    chapter_name: "第 "

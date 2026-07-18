@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>中英术语表（Chinese–English Glossary） | Boosting：从原理到实践</title>
+<meta name="author" content="系统学习讲义">
+<meta name="description" content="本表给出讲义中专业名词的英文原始表达。缩写保持英文文献与主流软件中的通常写法；同一术语在正文首次出现后，后文可能只使用中文或缩写。 中文术语 英文原始表达 缩写或说明 提升法 Boosting 集成学习范式 自适应提升 Adaptive Boosting AdaBoost 梯度提升 Gradient Boosting GBM 梯度提升决策树 Gradient Boosting...">
+<meta name="generator" content="bookdown 0.47 with bs4_book()">
+<meta property="og:title" content="中英术语表（Chinese–English Glossary） | Boosting：从原理到实践">
+<meta property="og:type" content="book">
+<meta property="og:description" content="本表给出讲义中专业名词的英文原始表达。缩写保持英文文献与主流软件中的通常写法；同一术语在正文首次出现后，后文可能只使用中文或缩写。 中文术语 英文原始表达 缩写或说明 提升法 Boosting 集成学习范式 自适应提升 Adaptive Boosting AdaBoost 梯度提升 Gradient Boosting GBM 梯度提升决策树 Gradient Boosting...">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="中英术语表（Chinese–English Glossary） | Boosting：从原理到实践">
+<meta name="twitter:description" content="本表给出讲义中专业名词的英文原始表达。缩写保持英文文献与主流软件中的通常写法；同一术语在正文首次出现后，后文可能只使用中文或缩写。 中文术语 英文原始表达 缩写或说明 提升法 Boosting 集成学习范式 自适应提升 Adaptive Boosting AdaBoost 梯度提升 Gradient Boosting GBM 梯度提升决策树 Gradient Boosting...">
+<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
+<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><link href="libs/Noto_Sans_SC-0.4.10/font.css" rel="stylesheet">
+<link href="libs/JetBrains_Mono-0.4.10/font.css" rel="stylesheet">
+<link href="libs/Noto_Serif_SC-0.4.10/font.css" rel="stylesheet">
+<script src="libs/bs3compat-0.10.0/transition.js"></script><script src="libs/bs3compat-0.10.0/tabs.js"></script><script src="libs/bs3compat-0.10.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
+<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
+    
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  </style>
+<style type="text/css">
+    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+        }
+    .hanging div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }
+  </style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-spy="scroll" data-target="#toc">
+
+<div class="container-fluid">
+<div class="row">
+  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+
+    <div class="d-flex align-items-start justify-content-between">
+      <h1>
+        <a href="index.html" title="从 AdaBoost、GBDT 到现代梯度提升树">Boosting：从原理到实践</a>:
+        <small class="text-muted">从 AdaBoost、GBDT 到现代梯度提升树</small>
+      </h1>
+      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
+    </div>
+
+    <div id="main-nav" class="collapse-lg">
+      <form role="search">
+        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
+</form>
+
+      <nav aria-label="Table of contents"><h2>Table of contents</h2>
+        <ul class="book-toc list-unstyled">
+<li><a class="" href="index.html">前言</a></li>
+<li><a class="" href="%E4%B8%80%E9%A1%B5%E6%80%BB%E8%A7%88at-a-glance.html"><span class="header-section-number">1</span> 一页总览（At a Glance）</a></li>
+<li><a class="" href="%E7%BB%9F%E4%B8%80%E6%95%B0%E5%AD%A6%E8%A7%86%E8%A7%92unified-mathematical-view.html"><span class="header-section-number">2</span> 统一数学视角（Unified Mathematical View）</a></li>
+<li><a class="" href="%E7%BB%8F%E5%85%B8%E7%AE%97%E6%B3%95classical-algorithms.html"><span class="header-section-number">3</span> 经典算法（Classical Algorithms）</a></li>
+<li><a class="" href="%E7%8E%B0%E4%BB%A3%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E6%A0%91%E7%B3%BB%E7%BB%9Fmodern-gradient-boosted-tree-systems.html"><span class="header-section-number">4</span> 现代梯度提升树系统（Modern Gradient-Boosted Tree Systems）</a></li>
+<li><a class="" href="%E4%B8%93%E9%A1%B9%E6%89%A9%E5%B1%95specialized-extensions.html"><span class="header-section-number">5</span> 专项扩展（Specialized Extensions）</a></li>
+<li><a class="" href="%E5%A6%82%E4%BD%95%E9%80%89%E5%9E%8Bmodel-selection-guide.html"><span class="header-section-number">6</span> 如何选型（Model Selection Guide）</a></li>
+<li><a class="" href="%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%AE%97%E6%B3%95%E5%AE%9E%E8%B7%B5reliable-algorithm-practice.html"><span class="header-section-number">7</span> 可靠的算法实践（Reliable Algorithm Practice）</a></li>
+<li><a class="" href="%E8%A7%A3%E9%87%8A%E6%A0%A1%E5%87%86%E4%B8%8E%E9%83%A8%E7%BD%B2interpretation-calibration-and-deployment.html"><span class="header-section-number">8</span> 解释、校准与部署（Interpretation, Calibration, and Deployment）</a></li>
+<li><a class="" href="%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BAcommon-pitfalls.html"><span class="header-section-number">9</span> 常见误区（Common Pitfalls）</a></li>
+<li><a class="" href="%E5%BB%BA%E8%AE%AE%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BFsuggested-learning-path.html"><span class="header-section-number">10</span> 建议学习路线（Suggested Learning Path）</a></li>
+<li><a class="" href="%E7%BB%93%E8%AE%BAconclusion.html"><span class="header-section-number">11</span> 结论（Conclusion）</a></li>
+<li><a class="" href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html">参考文献</a></li>
+<li><a class="active" href="%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary.html">中英术语表（Chinese–English Glossary）</a></li>
+</ul>
+
+        <div class="book-extra">
+          
+        </div>
+      </nav>
+</div>
+  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="中英术语表chineseenglish-glossary" class="section level1 unnumbered">
+<h1>中英术语表（Chinese–English Glossary）<a class="anchor" aria-label="anchor" href="#%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary"><i class="fas fa-link"></i></a>
+</h1>
+<p>本表给出讲义中专业名词的英文原始表达。缩写保持英文文献与主流软件中的通常写法；同一术语在正文首次出现后，后文可能只使用中文或缩写。</p>
+<div class="inline-table"><table class="table table-sm">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">中文术语</th>
+<th align="left">英文原始表达</th>
+<th align="left">缩写或说明</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">提升法</td>
+<td align="left">Boosting</td>
+<td align="left">集成学习范式</td>
+</tr>
+<tr class="even">
+<td align="left">自适应提升</td>
+<td align="left">Adaptive Boosting</td>
+<td align="left">AdaBoost</td>
+</tr>
+<tr class="odd">
+<td align="left">梯度提升</td>
+<td align="left">Gradient Boosting</td>
+<td align="left">GBM</td>
+</tr>
+<tr class="even">
+<td align="left">梯度提升决策树</td>
+<td align="left">Gradient Boosting Decision Tree</td>
+<td align="left">GBDT</td>
+</tr>
+<tr class="odd">
+<td align="left">极端梯度提升</td>
+<td align="left">eXtreme Gradient Boosting</td>
+<td align="left">XGBoost</td>
+</tr>
+<tr class="even">
+<td align="left">轻量梯度提升机</td>
+<td align="left">Light Gradient Boosting Machine</td>
+<td align="left">LightGBM</td>
+</tr>
+<tr class="odd">
+<td align="left">类别特征提升</td>
+<td align="left">Categorical Boosting</td>
+<td align="left">CatBoost 名称来源</td>
+</tr>
+<tr class="even">
+<td align="left">弱学习器</td>
+<td align="left">Weak Learner</td>
+<td align="left">略优于随机猜测的学习器</td>
+</tr>
+<tr class="odd">
+<td align="left">强学习器</td>
+<td align="left">Strong Learner</td>
+<td align="left">组合后的高精度模型</td>
+</tr>
+<tr class="even">
+<td align="left">基学习器</td>
+<td align="left">Base Learner / Base Estimator</td>
+<td align="left">组成集成模型的单个模型</td>
+</tr>
+<tr class="odd">
+<td align="left">决策树</td>
+<td align="left">Decision Tree</td>
+<td align="left">DT</td>
+</tr>
+<tr class="even">
+<td align="left">分类与回归树</td>
+<td align="left">Classification and Regression Tree</td>
+<td align="left">CART</td>
+</tr>
+<tr class="odd">
+<td align="left">决策树桩</td>
+<td align="left">Decision Stump</td>
+<td align="left">深度为 1 的树</td>
+</tr>
+<tr class="even">
+<td align="left">回归树</td>
+<td align="left">Regression Tree</td>
+<td align="left">叶节点输出连续值</td>
+</tr>
+<tr class="odd">
+<td align="left">加法模型</td>
+<td align="left">Additive Model</td>
+<td align="left">Additive Expansion</td>
+</tr>
+<tr class="even">
+<td align="left">逐步加法建模</td>
+<td align="left">Forward Stagewise Additive Modeling</td>
+<td align="left">Stagewise Modeling</td>
+</tr>
+<tr class="odd">
+<td align="left">集成学习</td>
+<td align="left">Ensemble Learning</td>
+<td align="left">多模型组合</td>
+</tr>
+<tr class="even">
+<td align="left">自助聚合</td>
+<td align="left">Bootstrap Aggregating</td>
+<td align="left">Bagging</td>
+</tr>
+<tr class="odd">
+<td align="left">随机森林</td>
+<td align="left">Random Forest</td>
+<td align="left">RF</td>
+</tr>
+<tr class="even">
+<td align="left">损失函数</td>
+<td align="left">Loss Function</td>
+<td align="left">衡量预测误差</td>
+</tr>
+<tr class="odd">
+<td align="left">目标函数</td>
+<td align="left">Objective Function</td>
+<td align="left">Loss + Regularization</td>
+</tr>
+<tr class="even">
+<td align="left">经验风险</td>
+<td align="left">Empirical Risk</td>
+<td align="left">ERM 表示经验风险最小化</td>
+</tr>
+<tr class="odd">
+<td align="left">0–1 损失</td>
+<td align="left">Zero–One Loss</td>
+<td align="left">分类错误损失</td>
+</tr>
+<tr class="even">
+<td align="left">指数损失</td>
+<td align="left">Exponential Loss</td>
+<td align="left">AdaBoost 的统计解释</td>
+</tr>
+<tr class="odd">
+<td align="left">平方损失</td>
+<td align="left">Squared Loss</td>
+<td align="left">Squared Error Loss</td>
+</tr>
+<tr class="even">
+<td align="left">绝对损失</td>
+<td align="left">Absolute Loss</td>
+<td align="left">L1 Loss</td>
+</tr>
+<tr class="odd">
+<td align="left">Huber 损失</td>
+<td align="left">Huber Loss</td>
+<td align="left">稳健损失</td>
+</tr>
+<tr class="even">
+<td align="left">分位数损失</td>
+<td align="left">Quantile Loss</td>
+<td align="left">Pinball Loss</td>
+</tr>
+<tr class="odd">
+<td align="left">对数损失</td>
+<td align="left">Logarithmic Loss</td>
+<td align="left">Log Loss</td>
+</tr>
+<tr class="even">
+<td align="left">交叉熵</td>
+<td align="left">Cross-Entropy</td>
+<td align="left">CE</td>
+</tr>
+<tr class="odd">
+<td align="left">负对数似然</td>
+<td align="left">Negative Log-Likelihood</td>
+<td align="left">NLL</td>
+</tr>
+<tr class="even">
+<td align="left">边际</td>
+<td align="left">Margin</td>
+<td align="left">分类中常指 <span class="math inline">\(yF(x)\)</span>
+</td>
+</tr>
+<tr class="odd">
+<td align="left">梯度</td>
+<td align="left">Gradient</td>
+<td align="left">一阶导数</td>
+</tr>
+<tr class="even">
+<td align="left">Hessian 矩阵</td>
+<td align="left">Hessian Matrix</td>
+<td align="left">二阶导数矩阵</td>
+</tr>
+<tr class="odd">
+<td align="left">函数空间梯度下降</td>
+<td align="left">Gradient Descent in Function Space</td>
+<td align="left">Functional Gradient Descent</td>
+</tr>
+<tr class="even">
+<td align="left">伪残差</td>
+<td align="left">Pseudo-Residual</td>
+<td align="left">损失对当前预测的负梯度</td>
+</tr>
+<tr class="odd">
+<td align="left">残差</td>
+<td align="left">Residual</td>
+<td align="left">Observed minus Predicted</td>
+</tr>
+<tr class="even">
+<td align="left">线搜索</td>
+<td align="left">Line Search</td>
+<td align="left">搜索更新步长</td>
+</tr>
+<tr class="odd">
+<td align="left">学习率</td>
+<td align="left">Learning Rate</td>
+<td align="left">eta</td>
+</tr>
+<tr class="even">
+<td align="left">收缩</td>
+<td align="left">Shrinkage</td>
+<td align="left">缩小单轮更新</td>
+</tr>
+<tr class="odd">
+<td align="left">正则化</td>
+<td align="left">Regularization</td>
+<td align="left">控制模型复杂度</td>
+</tr>
+<tr class="even">
+<td align="left">早停</td>
+<td align="left">Early Stopping</td>
+<td align="left">验证性能不再改善时停止</td>
+</tr>
+<tr class="odd">
+<td align="left">过拟合</td>
+<td align="left">Overfitting</td>
+<td align="left">训练好、泛化差</td>
+</tr>
+<tr class="even">
+<td align="left">欠拟合</td>
+<td align="left">Underfitting</td>
+<td align="left">模型容量不足</td>
+</tr>
+<tr class="odd">
+<td align="left">偏差</td>
+<td align="left">Bias</td>
+<td align="left">系统性误差</td>
+</tr>
+<tr class="even">
+<td align="left">方差</td>
+<td align="left">Variance</td>
+<td align="left">对训练数据扰动的敏感度</td>
+</tr>
+<tr class="odd">
+<td align="left">偏差–方差权衡</td>
+<td align="left">Bias–Variance Trade-off</td>
+<td align="left">泛化分析框架</td>
+</tr>
+<tr class="even">
+<td align="left">泛化</td>
+<td align="left">Generalization</td>
+<td align="left">对未见数据的性能</td>
+</tr>
+<tr class="odd">
+<td align="left">训练集</td>
+<td align="left">Training Set</td>
+<td align="left">用于拟合模型</td>
+</tr>
+<tr class="even">
+<td align="left">验证集</td>
+<td align="left">Validation Set</td>
+<td align="left">用于选择模型与早停</td>
+</tr>
+<tr class="odd">
+<td align="left">测试集</td>
+<td align="left">Test Set</td>
+<td align="left">用于最终无偏评估</td>
+</tr>
+<tr class="even">
+<td align="left">交叉验证</td>
+<td align="left">Cross-Validation</td>
+<td align="left">CV</td>
+</tr>
+<tr class="odd">
+<td align="left">分层交叉验证</td>
+<td align="left">Stratified Cross-Validation</td>
+<td align="left">保持类别比例</td>
+</tr>
+<tr class="even">
+<td align="left">嵌套交叉验证</td>
+<td align="left">Nested Cross-Validation</td>
+<td align="left">Nested CV</td>
+</tr>
+<tr class="odd">
+<td align="left">数据泄漏</td>
+<td align="left">Data Leakage</td>
+<td align="left">使用预测时不可获得的信息</td>
+</tr>
+<tr class="even">
+<td align="left">目标编码</td>
+<td align="left">Target Encoding</td>
+<td align="left">Mean Encoding</td>
+</tr>
+<tr class="odd">
+<td align="left">有序目标统计</td>
+<td align="left">Ordered Target Statistics</td>
+<td align="left">CatBoost 类别编码机制</td>
+</tr>
+<tr class="even">
+<td align="left">有序提升</td>
+<td align="left">Ordered Boosting</td>
+<td align="left">CatBoost 偏差控制机制</td>
+</tr>
+<tr class="odd">
+<td align="left">类别特征</td>
+<td align="left">Categorical Feature</td>
+<td align="left">Nominal/Ordinal Feature</td>
+</tr>
+<tr class="even">
+<td align="left">高基数类别</td>
+<td align="left">High-Cardinality Categorical Feature</td>
+<td align="left">类别取值很多</td>
+</tr>
+<tr class="odd">
+<td align="left">独热编码</td>
+<td align="left">One-Hot Encoding</td>
+<td align="left">OHE</td>
+</tr>
+<tr class="even">
+<td align="left">缺失值</td>
+<td align="left">Missing Value</td>
+<td align="left">NA / NaN</td>
+</tr>
+<tr class="odd">
+<td align="left">直方图算法</td>
+<td align="left">Histogram-Based Algorithm</td>
+<td align="left">Histogram Binning</td>
+</tr>
+<tr class="even">
+<td align="left">叶优先生长</td>
+<td align="left">Leaf-wise Growth</td>
+<td align="left">Best-first Growth</td>
+</tr>
+<tr class="odd">
+<td align="left">层优先生长</td>
+<td align="left">Level-wise / Depth-wise Growth</td>
+<td align="left">按层生长</td>
+</tr>
+<tr class="even">
+<td align="left">分裂增益</td>
+<td align="left">Split Gain</td>
+<td align="left">分裂带来的目标下降</td>
+</tr>
+<tr class="odd">
+<td align="left">叶权重</td>
+<td align="left">Leaf Weight</td>
+<td align="left">叶节点预测值</td>
+</tr>
+<tr class="even">
+<td align="left">行采样</td>
+<td align="left">Row Subsampling</td>
+<td align="left">Instance Subsampling</td>
+</tr>
+<tr class="odd">
+<td align="left">列采样</td>
+<td align="left">Column Subsampling</td>
+<td align="left">Feature Subsampling</td>
+</tr>
+<tr class="even">
+<td align="left">基于梯度的单边采样</td>
+<td align="left">Gradient-based One-Side Sampling</td>
+<td align="left">GOSS</td>
+</tr>
+<tr class="odd">
+<td align="left">互斥特征捆绑</td>
+<td align="left">Exclusive Feature Bundling</td>
+<td align="left">EFB</td>
+</tr>
+<tr class="even">
+<td align="left">随机梯度提升</td>
+<td align="left">Stochastic Gradient Boosting</td>
+<td align="left">SGB</td>
+</tr>
+<tr class="odd">
+<td align="left">退出式加法回归树</td>
+<td align="left">Dropouts meet Multiple Additive Regression Trees</td>
+<td align="left">DART</td>
+</tr>
+<tr class="even">
+<td align="left">学习排序</td>
+<td align="left">Learning to Rank</td>
+<td align="left">LTR</td>
+</tr>
+<tr class="odd">
+<td align="left">归一化折损累计增益</td>
+<td align="left">Normalized Discounted Cumulative Gain</td>
+<td align="left">NDCG</td>
+</tr>
+<tr class="even">
+<td align="left">平均准确率均值</td>
+<td align="left">Mean Average Precision</td>
+<td align="left">MAP</td>
+</tr>
+<tr class="odd">
+<td align="left">平均倒数排名</td>
+<td align="left">Mean Reciprocal Rank</td>
+<td align="left">MRR</td>
+</tr>
+<tr class="even">
+<td align="left">自然梯度提升</td>
+<td align="left">Natural Gradient Boosting</td>
+<td align="left">NGBoost</td>
+</tr>
+<tr class="odd">
+<td align="left">不确定性估计</td>
+<td align="left">Uncertainty Estimation</td>
+<td align="left">Predictive Uncertainty</td>
+</tr>
+<tr class="even">
+<td align="left">概率校准</td>
+<td align="left">Probability Calibration</td>
+<td align="left">Calibration</td>
+</tr>
+<tr class="odd">
+<td align="left">可靠性图</td>
+<td align="left">Reliability Diagram</td>
+<td align="left">Calibration Curve</td>
+</tr>
+<tr class="even">
+<td align="left">Platt 缩放</td>
+<td align="left">Platt Scaling</td>
+<td align="left">Logistic Calibration</td>
+</tr>
+<tr class="odd">
+<td align="left">等距回归校准</td>
+<td align="left">Isotonic Regression Calibration</td>
+<td align="left">Isotonic Calibration</td>
+</tr>
+<tr class="even">
+<td align="left">温度缩放</td>
+<td align="left">Temperature Scaling</td>
+<td align="left">分类概率校准方法</td>
+</tr>
+<tr class="odd">
+<td align="left">特征重要性</td>
+<td align="left">Feature Importance</td>
+<td align="left">Model-based Importance</td>
+</tr>
+<tr class="even">
+<td align="left">置换重要性</td>
+<td align="left">Permutation Importance</td>
+<td align="left">打乱特征后的性能下降</td>
+</tr>
+<tr class="odd">
+<td align="left">沙普利加性解释</td>
+<td align="left">SHapley Additive exPlanations</td>
+<td align="left">SHAP</td>
+</tr>
+<tr class="even">
+<td align="left">树模型 SHAP</td>
+<td align="left">TreeSHAP</td>
+<td align="left">Tree-specific SHAP</td>
+</tr>
+<tr class="odd">
+<td align="left">部分依赖图</td>
+<td align="left">Partial Dependence Plot</td>
+<td align="left">PDP</td>
+</tr>
+<tr class="even">
+<td align="left">累积局部效应</td>
+<td align="left">Accumulated Local Effects</td>
+<td align="left">ALE</td>
+</tr>
+<tr class="odd">
+<td align="left">超参数</td>
+<td align="left">Hyperparameter</td>
+<td align="left">训练前设定的参数</td>
+</tr>
+<tr class="even">
+<td align="left">贝叶斯优化</td>
+<td align="left">Bayesian Optimization</td>
+<td align="left">BO</td>
+</tr>
+<tr class="odd">
+<td align="left">网格搜索</td>
+<td align="left">Grid Search</td>
+<td align="left">Exhaustive Search</td>
+</tr>
+<tr class="even">
+<td align="left">随机搜索</td>
+<td align="left">Random Search</td>
+<td align="left">Randomized Search</td>
+</tr>
+<tr class="odd">
+<td align="left">连续减半</td>
+<td align="left">Successive Halving</td>
+<td align="left">多保真调参方法</td>
+</tr>
+<tr class="even">
+<td align="left">消融实验</td>
+<td align="left">Ablation Study</td>
+<td align="left">Ablation</td>
+</tr>
+<tr class="odd">
+<td align="left">类别不平衡</td>
+<td align="left">Class Imbalance</td>
+<td align="left">Imbalanced Classification</td>
+</tr>
+<tr class="even">
+<td align="left">精确率–召回率曲线下面积</td>
+<td align="left">Area Under the Precision–Recall Curve</td>
+<td align="left">PR-AUC</td>
+</tr>
+<tr class="odd">
+<td align="left">ROC 曲线下面积</td>
+<td align="left">Area Under the Receiver Operating Characteristic Curve</td>
+<td align="left">ROC-AUC</td>
+</tr>
+<tr class="even">
+<td align="left">均方误差</td>
+<td align="left">Mean Squared Error</td>
+<td align="left">MSE</td>
+</tr>
+<tr class="odd">
+<td align="left">均方根误差</td>
+<td align="left">Root Mean Squared Error</td>
+<td align="left">RMSE</td>
+</tr>
+<tr class="even">
+<td align="left">平均绝对误差</td>
+<td align="left">Mean Absolute Error</td>
+<td align="left">MAE</td>
+</tr>
+<tr class="odd">
+<td align="left">期望校准误差</td>
+<td align="left">Expected Calibration Error</td>
+<td align="left">ECE</td>
+</tr>
+<tr class="even">
+<td align="left">数据漂移</td>
+<td align="left">Data Drift</td>
+<td align="left">Input/Covariate Drift</td>
+</tr>
+<tr class="odd">
+<td align="left">概念漂移</td>
+<td align="left">Concept Drift</td>
+<td align="left">
+<span class="math inline">\(P(Y\mid X)\)</span> 发生变化</td>
+</tr>
+<tr class="even">
+<td align="left">推理</td>
+<td align="left">Inference</td>
+<td align="left">用训练好的模型预测</td>
+</tr>
+<tr class="odd">
+<td align="left">延迟</td>
+<td align="left">Latency</td>
+<td align="left">P50/P95/P99 等分位统计</td>
+</tr>
+<tr class="even">
+<td align="left">吞吐量</td>
+<td align="left">Throughput</td>
+<td align="left">单位时间处理量</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+  <div class="chapter-nav">
+<div class="prev"><a href="%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE.html">参考文献</a></div>
+<div class="empty"></div>
+</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
+    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
+      <ul class="nav navbar-nav"><li><a class="nav-link" href="#%E4%B8%AD%E8%8B%B1%E6%9C%AF%E8%AF%AD%E8%A1%A8chineseenglish-glossary">中英术语表（Chinese–English Glossary）</a></li></ul>
+
+      <div class="book-extra">
+        <ul class="list-unstyled">
+          
+        </ul>
+</div>
+    </nav>
+</div>
+
+</div>
+</div> <!-- .container -->
+
+<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>"<strong>Boosting：从原理到实践</strong>: 从 AdaBoost、GBDT 到现代梯度提升树" was written by 系统学习讲义. It was last built on 2026-07-17.</p>
+  </div>
+
+  <div class="col-12 col-md-6 mt-3">
+    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
+  </div>
+
+</div></div>
+</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
+for (let popover of popovers) {
+  const div = document.createElement('div');
+  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
+  div.innerHTML = popover.getAttribute('data-content');
+
+  var has_math = div.querySelector("span.math");
+  if (has_math) {
+    document.body.appendChild(div);
+    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
+    MathJax.Hub.Queue(function() {
+      popover.setAttribute('data-content', div.innerHTML);
+      document.body.removeChild(div);
+    })
+  }
+}
+</script>
+</body>
+</html>
