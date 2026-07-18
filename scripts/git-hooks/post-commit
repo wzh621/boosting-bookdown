@@ -3,9 +3,13 @@ set -euo pipefail
 
 PROJECT_ROOT="$(git rev-parse --show-toplevel)"
 
-# 仓库尚未连接 Gitee 时安静跳过；连接后，每次成功提交都会自动推送。
+# 仓库尚未连接相应远端时安静跳过；连接后，每次成功提交都会自动推送。
 if git -C "${PROJECT_ROOT}" remote get-url origin 2>/dev/null | grep -q 'gitee.com:wangzh1109/boosting-bookdown.git'; then
   echo "正在把最新提交自动推送到 Gitee……"
   "${PROJECT_ROOT}/scripts/push_to_gitee.sh"
 fi
 
+if git -C "${PROJECT_ROOT}" remote get-url github 2>/dev/null | grep -q 'github.com:wzh621/boosting-bookdown.git'; then
+  echo "正在把最新提交自动推送到 GitHub……"
+  "${PROJECT_ROOT}/scripts/push_to_github.sh"
+fi

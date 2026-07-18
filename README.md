@@ -2,6 +2,12 @@
 
 这是一套面向学习者的 Boosting 中文讲义，包含完整公式推导、算法思想、树弱学习器（tree-based weak learner）的基础实现，以及相互对应的 R 和 Python Notebook。
 
+## 在线阅读
+
+- [打开 Boosting Bookdown 在线讲义](https://wzh621.github.io/boosting-bookdown/)
+- [GitHub 仓库](https://github.com/wzh621/boosting-bookdown)
+- [Gitee 镜像仓库](https://gitee.com/wangzh1109/boosting-bookdown)
+
 ## 内容入口
 
 - Bookdown 源文件：[`output/bookdown/`](output/bookdown/)
@@ -40,10 +46,13 @@ bookdown::serve_book()
 2. 同步 `output/bookdown/_book/` 到 `docs/`；
 3. 将新的网页文件加入本次提交。
 
-若渲染失败，提交会停止，避免把源文件和旧网页一起推送到远端。提交成功后，`post-commit` 钩子会自动将 `main` 分支推送到 Gitee；也可以随时手动运行：
+若渲染失败，提交会停止，避免把源文件和旧网页一起推送到远端。提交成功后，`post-commit` 钩子会自动将 `main` 分支同时推送到 Gitee 和 GitHub。GitHub Pages 从 `main/docs` 发布，因此网页会随提交自动更新。
+
+也可以随时分别手动运行：
 
 ```bash
 ./scripts/push_to_gitee.sh
+./scripts/push_to_github.sh
 ```
 
-> Gitee 官方已将 Gitee Pages 标记为“功能已下线”。本仓库可以正常托管和自动更新源代码及 `docs/` 成品，但新的公开网页需要接入仍在运行的静态网站托管服务。
+> Gitee 官方已将 Gitee Pages 标记为“功能已下线”，因此公开网页由 GitHub Pages 提供；Gitee 继续作为同步镜像仓库。

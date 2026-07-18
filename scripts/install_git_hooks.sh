@@ -14,4 +14,4 @@ git -C "${PROJECT_ROOT}" config core.hooksPath scripts/git-hooks
 chmod +x "${PROJECT_ROOT}/scripts/git-hooks/pre-commit"
 chmod +x "${PROJECT_ROOT}/scripts/git-hooks/post-commit"
 
-echo "已启用提交钩子：自动重建并自动推送到 Gitee"
+echo "已启用提交钩子：自动重建并自动推送到 Gitee 与 GitHub"
