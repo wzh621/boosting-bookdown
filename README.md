@@ -40,7 +40,10 @@ bookdown::serve_book()
 2. 同步 `output/bookdown/_book/` 到 `docs/`；
 3. 将新的网页文件加入本次提交。
 
-若渲染失败，提交会停止，避免把源文件和旧网页一起推送到远端。
+若渲染失败，提交会停止，避免把源文件和旧网页一起推送到远端。提交成功后，`post-commit` 钩子会自动将 `main` 分支推送到 Gitee；也可以随时手动运行：
+
+```bash
+./scripts/push_to_gitee.sh
+```
 
 > Gitee 官方已将 Gitee Pages 标记为“功能已下线”。本仓库可以正常托管和自动更新源代码及 `docs/` 成品，但新的公开网页需要接入仍在运行的静态网站托管服务。
-
